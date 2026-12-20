@@ -1,0 +1,28 @@
+# datasets & media (size + third-party sources)
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.avi
+datasets/
+dataset/
+images/
+labels/
+# model binaries (arch-specific / large) — ONNX kept intentionally
+*.engine
+*.trt
+*.pt
+*.pth
+*.plan
+# build / env
+build/
+install/
+log/
+__pycache__/
+*.pyc
+.venv/
+venv/
+runs/
+*.sif
+# keep the deployed onnx (whitelisted)
+!models/yolov8n_deployed.onnx

@@ -1,0 +1,14 @@
+names:
+  0: car
+  1: crosswalk
+  2: highway_entry
+  3: highway_exit
+  4: no_entry
+  5: onewayroad
+  6: parking
+  7: pedestrian
+  8: priority
+  9: roadblock
+  10: roundabout
+  11: stop
+  12: trafficlight
