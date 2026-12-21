@@ -51,6 +51,27 @@ job (six trainings inside it) is used instead of six separate jobs or a job arra
 QoS caps concurrent GPU jobs per user. Shorter walltime requests back-fill into scheduling gaps sooner, so
 the `-t` is kept tight. Results land in [`docs/05_results.md`](05_results.md) once the job completes.
 
+## Pre-flight checks (so a run never fails silently)
+
+A GPU job can wait **days** in the queue before it starts, which makes a trivial missing-file mistake
+expensive — you only find out *after* the wait. The Slurm script therefore validates every input **before**
+it touches the GPU and aborts in seconds (`exit 2`) with a specific message if anything is missing: the
+container, the three base weights, the four dataset splits, and the generated data yaml. A clean start now
+prints `PREFLIGHT OK: ...`.
+
+Two portability pitfalls it guards against, both easy to hit:
+
+- **Dataset config paths are not portable.** A YOLO `data.yaml` hard-codes an absolute `path:` to wherever
+  the dataset was built (here `/home/odyssix/datasets/yolo_dataset`, the workstation). That path does not
+  exist on the cluster, so reusing it verbatim fails. The job sidesteps this by **generating**
+  `bfmc_hpc.yaml` at run time with the cluster-absolute `path:` plus the 13 class names — never point the
+  cluster at the workstation's yaml. (The file is created at run time, so it is absent until the job runs —
+  that is expected, not an error.)
+- **Compute nodes are offline.** Ultralytics will auto-download `yolov8{n,s,m}.pt` on a networked laptop,
+  but cluster compute nodes usually have no outbound internet, so that download hangs or fails. The base
+  weights are pre-staged into `weights/` once from the login node; the pre-flight refuses to start if any
+  is absent.
+
 ## Note for GPU work on this cluster
 
 CUDA reasoning here follows the team’s **“CUDA from First Principles”** baseline — the same first-principles

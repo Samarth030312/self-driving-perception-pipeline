@@ -29,6 +29,21 @@ nc: 13
 names: [car, crosswalk, highway_entry, highway_exit, no_entry, onewayroad, parking, pedestrian, priority, roadblock, roundabout, stop, trafficlight]
 YAML
 
+# --- pre-flight: fail fast with a clear message if any input is missing, so a
+#     bad path / missing file can never burn ~days of queue + GPU time silently. ---
+DS="$CV/dataset/yolo_dataset"
+pf=0
+[ -f "$SIF" ] || { echo "PREFLIGHT FAIL: container missing: $SIF"; pf=1; }
+for m in yolov8n.pt yolov8s.pt yolov8m.pt; do
+  [ -f "$W/$m" ] || { echo "PREFLIGHT FAIL: base weight missing: $W/$m"; pf=1; }
+done
+for d in images/train images/val labels/train labels/val; do
+  [ -d "$DS/$d" ] || { echo "PREFLIGHT FAIL: dataset dir missing: $DS/$d"; pf=1; }
+done
+[ -s "$DATA" ] || { echo "PREFLIGHT FAIL: data yaml not written: $DATA"; pf=1; }
+[ "$pf" -eq 0 ] || { echo "Aborting before GPU work -- fix inputs and resubmit."; exit 2; }
+echo "PREFLIGHT OK: container, weights, dataset splits, and $DATA all present."
+
 run () {  # name  model  epochs  imgsz  batch  extra...
   local name="$1" model="$2" epochs="$3" imgsz="$4" batch="$5"; shift 5
   echo "=== TRAIN $name ($(date)) ==="
